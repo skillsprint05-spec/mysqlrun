@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MySQL Online Compiler</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #0d0f14;
+    --bg-panel: #13161d;
+    --bg-editor: #0f1117;
+    --bg-output: #0b0d12;
+    --bg-toolbar: #161922;
+    --bg-hover: #1e2230;
+    --bg-active: #232840;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent-glow: rgba(0,212,255,0.15);
+    --success: #22c55e;
+    --error: #f43f5e;
+    --warning: #f59e0b;
+    --text-primary: #ffffff;
+    --text-secondary: #c0c8d8;
+    --text-muted: #6b7a99;
+    --border: #1e2433;
+    --border-accent: rgba(0,212,255,0.3);
+    --sql-keyword: #7dd3fc;
+    --sql-string: #86efac;
+    --sql-number: #fda4af;
+    --sql-comment: #475569;
+    --sql-function: #c4b5fd;
+    --sql-operator: #f9a8d4;
+  }
+
+  /* ── THEMES ── */
+  body.theme-dark {
+    --bg-base:#0d0f14; --bg-panel:#13161d; --bg-editor:#0f1117; --bg-output:#0b0d12;
+    --bg-toolbar:#161922; --bg-hover:#1e2230; --bg-active:#232840;
+    --accent:#00d4ff; --accent2:#7c3aed; --accent-glow:rgba(0,212,255,0.15);
+    --text-primary:#ffffff; --text-secondary:#c0c8d8; --text-muted:#6b7a99;
+    --border:#1e2433;
+    --sql-keyword:#7dd3fc; --sql-string:#86efac; --sql-number:#fda4af;
+    --sql-comment:#475569; --sql-function:#c4b5fd;
+  }
+  body.theme-light {
+    --bg-base:#f0f2f7; --bg-panel:#e4e8f2; --bg-editor:#ffffff; --bg-output:#eaecf4;
+    --bg-toolbar:#dde1ee; --bg-hover:#d4d9ec; --bg-active:#c8cfe8;
+    --accent:#0070cc; --accent2:#6d28d9; --accent-glow:rgba(0,112,204,0.12);
+    --text-primary:#0f172a; --text-secondary:#374151; --text-muted:#94a3b8;
+    --border:#c5cde0;
+    --sql-keyword:#1d4ed8; --sql-string:#15803d; --sql-number:#be123c;
+    --sql-comment:#94a3b8; --sql-function:#7c3aed;
+  }
+  body.theme-monokai {
+    --bg-base:#272822; --bg-panel:#1e1f1a; --bg-editor:#23241f; --bg-output:#1a1b17;
+    --bg-toolbar:#1e1f1a; --bg-hover:#2d2e27; --bg-active:#3e3d32;
+    --accent:#a6e22e; --accent2:#66d9e8; --accent-glow:rgba(166,226,46,0.15);
+    --text-primary:#f8f8f2; --text-secondary:#cfcfbf; --text-muted:#75715e;
+    --border:#3e3d32;
+    --sql-keyword:#f92672; --sql-string:#e6db74; --sql-number:#ae81ff;
+    --sql-comment:#75715e; --sql-function:#a6e22e;
+  }
+  body.theme-dracula {
+    --bg-base:#282a36; --bg-panel:#21222c; --bg-editor:#282a36; --bg-output:#1e1f29;
+    --bg-toolbar:#21222c; --bg-hover:#2d2f3f; --bg-active:#343746;
+    --accent:#bd93f9; --accent2:#ff79c6; --accent-glow:rgba(189,147,249,0.15);
+    --text-primary:#f8f8f2; --text-secondary:#b0b8d8; --text-muted:#6272a4;
+    --border:#44475a;
+    --sql-keyword:#ff79c6; --sql-string:#f1fa8c; --sql-number:#bd93f9;
+    --sql-comment:#6272a4; --sql-function:#50fa7b;
+  }
+  body.theme-solarized {
+    --bg-base:#002b36; --bg-panel:#073642; --bg-editor:#002b36; --bg-output:#00212b;
+    --bg-toolbar:#073642; --bg-hover:#0d3d4a; --bg-active:#144856;
+    --accent:#2aa198; --accent2:#268bd2; --accent-glow:rgba(42,161,152,0.15);
+    --text-primary:#fdf6e3; --text-secondary:#93a1a1; --text-muted:#586e75;
+    --border:#073642;
+    --sql-keyword:#268bd2; --sql-string:#2aa198; --sql-number:#d33682;
+    --sql-comment:#586e75; --sql-function:#b58900;
+  }
+  body.theme-nord {
+    --bg-base:#2e3440; --bg-panel:#272c38; --bg-editor:#2e3440; --bg-output:#252933;
+    --bg-toolbar:#272c38; --bg-hover:#323849; --bg-active:#3b4252;
+    --accent:#88c0d0; --accent2:#b48ead; --accent-glow:rgba(136,192,208,0.15);
+    --text-primary:#eceff4; --text-secondary:#d8dee9; --text-muted:#616e88;
+    --border:#3b4252;
+    --sql-keyword:#81a1c1; --sql-string:#a3be8c; --sql-number:#b48ead;
+    --sql-comment:#616e88; --sql-function:#88c0d0;
+  }
+  body.theme-github {
+    --bg-base:#ffffff; --bg-panel:#f6f8fa; --bg-editor:#ffffff; --bg-output:#f6f8fa;
+    --bg-toolbar:#f6f8fa; --bg-hover:#eaeef2; --bg-active:#dce5ed;
+    --accent:#0969da; --accent2:#8250df; --accent-glow:rgba(9,105,218,0.12);
+    --text-primary:#1f2328; --text-secondary:#424a53; --text-muted:#8c959f;
+    --border:#d0d7de;
+    --sql-keyword:#cf222e; --sql-string:#0a3069; --sql-number:#0550ae;
+    --sql-comment:#57606a; --sql-function:#8250df;
+  }
+
+  /* Theme dropdown */
+  .theme-picker { position: relative; }
+  .theme-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .theme-swatch {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg-active);
+    flex-shrink: 0;
+  }
+  .theme-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    min-width: 190px;
+    z-index: 999;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .theme-dropdown.open { display: block; animation: fadeIn 0.15s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+  .theme-option {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .theme-option:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .theme-option.selected { color: var(--accent); background: var(--accent-glow); }
+  .theme-dot {
+    width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.15);
+  }
+  .theme-divider {
+    height: 1px; background: var(--border); margin: 4px 6px;
+  }
+  .theme-section-label {
+    padding: 4px 10px 2px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 52px;
+    background: var(--bg-toolbar);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    position: relative;
+  }
+  .header::after {
+    content:'';
+    position:absolute;
+    bottom:0;left:0;right:0;
+    height:1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity:0.4;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+  }
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  .logo span { color: var(--accent); }
+
+  .header-center {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-editor);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+  }
+  .tab-btn {
+    padding: 5px 14px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--bg-active);
+    color: var(--accent);
+  }
+
+  .header-right { display: flex; gap: 10px; align-items: center; }
+
+  .run-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 0 20px var(--accent-glow);
+    letter-spacing: 0.5px;
+  }
+  .run-btn:hover { transform: translateY(-1px); box-shadow: 0 0 30px rgba(0,212,255,0.35); }
+  .run-btn:active { transform: translateY(0); }
+  .run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .run-btn .play-icon { font-size: 14px; }
+
+  .clear-btn {
+    padding: 7px 14px;
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .clear-btn:hover { border-color: var(--error); color: var(--error); background: rgba(244,63,94,0.08); }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 200px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar-section {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-title {
+    padding: 0 14px 8px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .sidebar-item:hover { background: var(--bg-hover); color: var(--text-primary); border-left-color: var(--accent); }
+  .sidebar-item.active { color: var(--accent); background: var(--accent-glow); border-left-color: var(--accent); }
+  .sidebar-item .item-icon { font-size: 14px; width: 16px; text-align: center; }
+
+  /* SNIPPET PALETTE */
+  .snippet {
+    padding: 6px 14px;
+    font-size: 11px;
+    color: var(--sql-keyword);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-left: 2px solid transparent;
+  }
+  .snippet:hover { background: var(--bg-hover); border-left-color: var(--accent2); }
+  .snippet-label { color: var(--text-secondary); font-size: 10px; }
+
+  /* EDITOR AREA */
+  .editor-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .editor-wrapper {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .line-numbers {
+    width: 48px;
+    background: var(--bg-editor);
+    border-right: 1px solid var(--border);
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-right: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    user-select: none;
+    padding-top: 16px;
+  }
+  .line-num { height: 20.8px; display: flex; align-items: center; }
+
+  .editor-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #sql-editor {
+    width: 100%;
+    height: 100%;
+    background: var(--bg-editor);
+    color: var(--text-primary);
+    caret-color: var(--accent);
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    letter-spacing: 0.3px;
+    position: absolute;
+    top: 0; left: 0;
+    z-index: 2;
+    overflow: auto;
+    white-space: pre;
+    tab-size: 4;
+    spellcheck: false;
+  }
+
+  #highlight-layer {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    letter-spacing: 0.3px;
+    position: absolute;
+    top: 0; left: 0;
+    z-index: 1;
+    overflow: hidden;
+    white-space: pre;
+    pointer-events: none;
+    color: var(--text-primary);
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    height: 24px;
+    background: var(--bg-toolbar);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .status-item { display: flex; align-items: center; gap: 4px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+  .status-dot.error { background: var(--error); }
+
+  /* OUTPUT PANEL */
+  .output-panel {
+    height: 260px;
+    background: var(--bg-output);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    height: 36px;
+    background: var(--bg-toolbar);
+    border-bottom: 1px solid var(--border);
+  }
+  .output-tabs { display: flex; gap: 0; }
+  .output-tab {
+    padding: 0 16px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    gap: 6px;
+  }
+  .output-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .output-actions { display: flex; gap: 8px; }
+  .output-action-btn {
+    padding: 4px 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text-secondary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .output-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .output-body {
+    flex: 1;
+    overflow: auto;
+    padding: 12px 16px;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  /* TABLE STYLES */
+  .result-table-wrap { overflow-x: auto; }
+  .result-table {
+    border-collapse: collapse;
+    min-width: 100%;
+    font-size: 12px;
+  }
+  .result-table th {
+    padding: 8px 16px;
+    text-align: left;
+    background: var(--bg-active);
+    color: var(--accent);
+    font-weight: 600;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .result-table td {
+    padding: 7px 16px;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  .result-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  .result-table tr:hover td { background: var(--bg-hover); }
+
+  .null-val { color: var(--text-muted); font-style: italic; }
+  .num-val { color: var(--sql-number); }
+  .str-val { color: var(--sql-string); }
+
+  /* MESSAGES */
+  .output-msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+  }
+  .output-msg.success { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); color: var(--success); }
+  .output-msg.error { background: rgba(244,63,94,0.08); border: 1px solid rgba(244,63,94,0.2); color: var(--error); }
+  .output-msg.info { background: rgba(0,212,255,0.05); border: 1px solid rgba(0,212,255,0.15); color: var(--accent); }
+
+  .row-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-active);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+  }
+  .row-count span { color: var(--accent); font-weight: 600; }
+
+  /* LOADER */
+  .loader {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    padding: 8px 0;
+  }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* WELCOME */
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 8px;
+    color: var(--text-muted);
+  }
+  .welcome-icon { font-size: 32px; margin-bottom: 4px; opacity: 0.5; }
+  .welcome h3 { color: var(--text-secondary); font-size: 14px; font-family: 'Syne', sans-serif; }
+  .welcome p { font-size: 12px; }
+
+  /* RESIZE HANDLE */
+  .resize-handle {
+    height: 4px;
+    background: var(--border);
+    cursor: ns-resize;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .resize-handle:hover { background: var(--accent); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  /* EXECUTION TIME */
+  .exec-time { color: var(--warning); }
+
+  /* SYNTAX HIGHLIGHT COLORS */
+  .kw { color: var(--sql-keyword); font-weight: 600; }
+  .str { color: var(--sql-string); }
+  .num { color: var(--sql-number); }
+  .cmt { color: var(--sql-comment); font-style: italic; }
+  .fn { color: var(--sql-function); }
+  .op { color: var(--sql-operator); }
+  .tbl { color: #fbbf24; }
+
+  /* HISTORY PANEL */
+  .history-item {
+    padding: 8px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-item:hover { border-color: var(--accent2); color: var(--text-primary); background: var(--bg-hover); }
+  .history-time { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+  /* TOOLTIP */
+  .kbd { 
+    display: inline-flex;
+    background: var(--bg-active);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin: 0 2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🗄️</div>
+    <span>My<span>SQL</span></span> &nbsp;<span style="font-size:11px;color:var(--text-secondary);font-weight:400;font-family:'JetBrains Mono'">online compiler</span>
+  </div>
+
+  <div class="header-center">
+    <button class="tab-btn active" onclick="switchTab('editor', this)">Editor</button>
+    <button class="tab-btn" onclick="switchTab('history', this)">History</button>
+    <button class="tab-btn" onclick="switchTab('help', this)">Syntax</button>
+  </div>
+
+  <div class="header-right">
+    <!-- Theme Picker -->
+    <div class="theme-picker" id="theme-picker">
+      <button class="theme-btn" onclick="toggleThemeDropdown(event)" id="theme-btn">
+        <div class="theme-swatch" id="theme-swatch"></div>
+        <span id="theme-label">Dark</span> ▾
+      </button>
+      <div class="theme-dropdown" id="theme-dropdown">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-option selected" data-theme="theme-dark" onclick="applyTheme('theme-dark','Dark','#00d4ff',this)">
+          <div class="theme-dot" style="background:#00d4ff"></div> Dark
+        </div>
+        <div class="theme-option" data-theme="theme-monokai" onclick="applyTheme('theme-monokai','Monokai','#a6e22e',this)">
+          <div class="theme-dot" style="background:#a6e22e"></div> Monokai
+        </div>
+        <div class="theme-option" data-theme="theme-dracula" onclick="applyTheme('theme-dracula','Dracula','#bd93f9',this)">
+          <div class="theme-dot" style="background:#bd93f9"></div> Dracula
+        </div>
+        <div class="theme-option" data-theme="theme-solarized" onclick="applyTheme('theme-solarized','Solarized','#2aa198',this)">
+          <div class="theme-dot" style="background:#2aa198"></div> Solarized Dark
+        </div>
+        <div class="theme-option" data-theme="theme-nord" onclick="applyTheme('theme-nord','Nord','#88c0d0',this)">
+          <div class="theme-dot" style="background:#88c0d0"></div> Nord
+        </div>
+        <div class="theme-divider"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-option" data-theme="theme-light" onclick="applyTheme('theme-light','Light','#0070cc',this)">
+          <div class="theme-dot" style="background:#0070cc;border-color:rgba(0,0,0,0.15)"></div> Light
+        </div>
+        <div class="theme-option" data-theme="theme-github" onclick="applyTheme('theme-github','GitHub','#0969da',this)">
+          <div class="theme-dot" style="background:#0969da;border-color:rgba(0,0,0,0.15)"></div> GitHub
+        </div>
+      </div>
+    </div>
+
+    <button class="clear-btn" onclick="clearEditor()">Clear</button>
+    <button class="run-btn" id="run-btn" onclick="runQuery()">
+      <span class="play-icon">▶</span> Run Query
+      <span class="kbd">Ctrl+↵</span>
+    </button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Samples</div>
+      <div class="sidebar-item active" onclick="loadSample('basic')"><span class="item-icon">📋</span> Basic CRUD</div>
+      <div class="sidebar-item" onclick="loadSample('joins')"><span class="item-icon">🔗</span> Joins</div>
+      <div class="sidebar-item" onclick="loadSample('aggregate')"><span class="item-icon">📊</span> Aggregate</div>
+      <div class="sidebar-item" onclick="loadSample('subquery')"><span class="item-icon">🔍</span> Subquery</div>
+      <div class="sidebar-item" onclick="loadSample('window')"><span class="item-icon">🪟</span> Window Fn</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Quick Snippets</div>
+      <div class="snippet" onclick="insertSnippet('SELECT * FROM ')">➤ <span>SELECT</span></div>
+      <div class="snippet" onclick="insertSnippet('INSERT INTO ')">➤ <span>INSERT</span></div>
+      <div class="snippet" onclick="insertSnippet('UPDATE  SET ')">➤ <span>UPDATE</span></div>
+      <div class="snippet" onclick="insertSnippet('DELETE FROM ')">➤ <span>DELETE</span></div>
+      <div class="snippet" onclick="insertSnippet('CREATE TABLE ')">➤ <span>CREATE</span></div>
+      <div class="snippet" onclick="insertSnippet('ALTER TABLE ')">➤ <span>ALTER</span></div>
+      <div class="snippet" onclick="insertSnippet('DROP TABLE ')">➤ <span>DROP</span></div>
+      <div class="snippet" onclick="insertSnippet('JOIN  ON ')">➤ <span>JOIN</span></div>
+      <div class="snippet" onclick="insertSnippet('GROUP BY ')">➤ <span>GROUP BY</span></div>
+      <div class="snippet" onclick="insertSnippet('ORDER BY ')">➤ <span>ORDER BY</span></div>
+      <div class="snippet" onclick="insertSnippet('HAVING ')">➤ <span>HAVING</span></div>
+      <div class="snippet" onclick="insertSnippet('LIMIT ')">➤ <span>LIMIT</span></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Functions</div>
+      <div class="snippet" onclick="insertSnippet('COUNT(*)')">➤ <span style="color:var(--sql-function)">COUNT()</span></div>
+      <div class="snippet" onclick="insertSnippet('SUM()')">➤ <span style="color:var(--sql-function)">SUM()</span></div>
+      <div class="snippet" onclick="insertSnippet('AVG()')">➤ <span style="color:var(--sql-function)">AVG()</span></div>
+      <div class="snippet" onclick="insertSnippet('MAX()')">➤ <span style="color:var(--sql-function)">MAX()</span></div>
+      <div class="snippet" onclick="insertSnippet('MIN()')">➤ <span style="color:var(--sql-function)">MIN()</span></div>
+      <div class="snippet" onclick="insertSnippet('CONCAT(, )')">➤ <span style="color:var(--sql-function)">CONCAT()</span></div>
+      <div class="snippet" onclick="insertSnippet('NOW()')">➤ <span style="color:var(--sql-function)">NOW()</span></div>
+      <div class="snippet" onclick="insertSnippet('DATE_FORMAT(, )')">➤ <span style="color:var(--sql-function)">DATE_FORMAT()</span></div>
+    </div>
+  </div>
+
+  <!-- EDITOR AREA -->
+  <div class="editor-area" id="editor-panel">
+    <div class="editor-wrapper">
+      <div class="line-numbers" id="line-numbers">
+        <div class="line-num">1</div>
+      </div>
+      <div class="editor-container">
+        <div id="highlight-layer"></div>
+        <textarea
+          id="sql-editor"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          placeholder="-- Write your MySQL query here...&#10;-- Press Ctrl+Enter to run"
+          onkeydown="handleKeyDown(event)"
+          oninput="onEditorInput()"
+          onscroll="syncScroll()"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <div class="status-item"><div class="status-dot" id="status-dot"></div><span id="status-text">Ready</span></div>
+      <div class="status-item" id="cursor-pos">Ln 1, Col 1</div>
+      <div class="status-item" id="char-count">0 chars</div>
+      <div style="margin-left:auto;font-size:10px;color:var(--text-muted)">MySQL 8.0 · Powered by Claude AI</div>
+    </div>
+
+    <!-- OUTPUT RESIZE HANDLE -->
+    <div class="resize-handle" id="resize-handle"></div>
+
+    <!-- OUTPUT PANEL -->
+    <div class="output-panel" id="output-panel">
+      <div class="output-header">
+        <div class="output-tabs">
+          <div class="output-tab active" onclick="switchOutputTab('result', this)">📊 Results</div>
+          <div class="output-tab" onclick="switchOutputTab('messages', this)">💬 Messages</div>
+        </div>
+        <div class="output-actions">
+          <button class="output-action-btn" onclick="copyOutput()">Copy</button>
+          <button class="output-action-btn" onclick="clearOutput()">Clear</button>
+          <button class="output-action-btn" onclick="exportCSV()">Export CSV</button>
+        </div>
+      </div>
+      <div class="output-body" id="output-body">
+        <div class="welcome">
+          <div class="welcome-icon">⚡</div>
+          <h3>Ready to Execute</h3>
+          <p>Write a query and press <span class="kbd">Ctrl+Enter</span> or click Run Query</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY PANEL (hidden) -->
+    <div id="history-panel" style="display:none;flex:1;overflow-y:auto;padding:12px;">
+      <div id="history-list"><div class="welcome"><div class="welcome-icon">📜</div><h3>No history yet</h3><p>Run some queries first</p></div></div>
+    </div>
+
+    <!-- HELP PANEL (hidden) -->
+    <div id="help-panel" style="display:none;flex:1;overflow-y:auto;padding:16px;font-size:12px;line-height:1.8;color:var(--text-secondary);">
+      <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:16px;">MySQL Syntax Reference</div>
+      <div id="help-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const editor = document.getElementById('sql-editor');
+const highlightLayer = document.getElementById('highlight-layer');
+const lineNumbers = document.getElementById('line-numbers');
+const outputBody = document.getElementById('output-body');
+const runBtn = document.getElementById('run-btn');
+
+let currentOutput = '';
+let queryHistory = [];
+let lastResults = null;
+let currentOutputTab = 'result';
+
+// ── SAMPLES ──
+const SAMPLES = {
+  basic: `-- Basic CRUD Example
+CREATE TABLE IF NOT EXISTS employees (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  department VARCHAR(50),
+  salary DECIMAL(10,2),
+  hire_date DATE
+);
+
+INSERT INTO employees (name, department, salary, hire_date) VALUES
+  ('Alice Johnson', 'Engineering', 95000.00, '2021-03-15'),
+  ('Bob Smith', 'Marketing', 72000.00, '2020-07-22'),
+  ('Carol White', 'Engineering', 110000.00, '2019-11-01'),
+  ('David Brown', 'HR', 65000.00, '2022-01-10'),
+  ('Eve Davis', 'Engineering', 98000.00, '2021-09-05');
+
+SELECT * FROM employees ORDER BY salary DESC;`,
+
+  joins: `-- JOIN Example
+CREATE TABLE departments (
+  id INT PRIMARY KEY,
+  name VARCHAR(50),
+  budget DECIMAL(12,2)
+);
+
+CREATE TABLE staff (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(100),
+  dept_id INT,
+  salary DECIMAL(10,2)
+);
+
+INSERT INTO departments VALUES
+  (1, 'Engineering', 1500000),
+  (2, 'Sales', 800000),
+  (3, 'HR', 400000);
+
+INSERT INTO staff (name, dept_id, salary) VALUES
+  ('Alice', 1, 95000), ('Bob', 2, 72000),
+  ('Carol', 1, 110000), ('Dave', 3, 65000),
+  ('Eve', 1, 98000), ('Frank', 2, 85000);
+
+SELECT s.name, d.name AS department, s.salary,
+       d.budget / COUNT(*) OVER (PARTITION BY d.id) AS budget_per_person
+FROM staff s
+INNER JOIN departments d ON s.dept_id = d.id
+ORDER BY d.name, s.salary DESC;`,
+
+  aggregate: `-- Aggregate Functions Example
+CREATE TABLE sales (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  product VARCHAR(50),
+  category VARCHAR(30),
+  amount DECIMAL(10,2),
+  sale_date DATE
+);
+
+INSERT INTO sales (product, category, amount, sale_date) VALUES
+  ('Laptop Pro', 'Electronics', 1299.99, '2024-01-05'),
+  ('Wireless Mouse', 'Electronics', 29.99, '2024-01-07'),
+  ('Office Chair', 'Furniture', 459.00, '2024-01-08'),
+  ('Standing Desk', 'Furniture', 899.00, '2024-01-09'),
+  ('Notebook', 'Stationery', 12.50, '2024-01-10'),
+  ('Monitor 4K', 'Electronics', 699.99, '2024-01-11'),
+  ('Pen Set', 'Stationery', 8.99, '2024-01-12');
+
+SELECT 
+  category,
+  COUNT(*) AS total_items,
+  SUM(amount) AS total_revenue,
+  AVG(amount) AS avg_price,
+  MAX(amount) AS highest_price,
+  MIN(amount) AS lowest_price
+FROM sales
+GROUP BY category
+HAVING SUM(amount) > 50
+ORDER BY total_revenue DESC;`,
+
+  subquery: `-- Subquery Example
+CREATE TABLE products (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(100),
+  category VARCHAR(50),
+  price DECIMAL(10,2),
+  stock INT
+);
+
+INSERT INTO products (name, category, price, stock) VALUES
+  ('MacBook Air', 'Laptops', 1099.00, 45),
+  ('Dell XPS 15', 'Laptops', 1299.00, 30),
+  ('HP Pavilion', 'Laptops', 699.00, 60),
+  ('Sony Headphones', 'Audio', 299.00, 120),
+  ('Bose Speaker', 'Audio', 399.00, 80),
+  ('iPad Pro', 'Tablets', 799.00, 55),
+  ('Samsung Tab', 'Tablets', 549.00, 40);
+
+-- Products priced above average in their category
+SELECT name, category, price,
+       (SELECT AVG(price) FROM products p2 WHERE p2.category = p1.category) AS cat_avg
+FROM products p1
+WHERE price > (
+  SELECT AVG(price) FROM products p2 WHERE p2.category = p1.category
+)
+ORDER BY category, price DESC;`,
+
+  window: `-- Window Functions Example
+CREATE TABLE monthly_revenue (
+  month VARCHAR(20),
+  region VARCHAR(30),
+  revenue DECIMAL(12,2)
+);
+
+INSERT INTO monthly_revenue VALUES
+  ('Jan', 'North', 125000), ('Feb', 'North', 138000),
+  ('Mar', 'North', 152000), ('Jan', 'South', 98000),
+  ('Feb', 'South', 112000), ('Mar', 'South', 107000),
+  ('Jan', 'East', 87000), ('Feb', 'East', 95000),
+  ('Mar', 'East', 103000);
+
+SELECT
+  month, region, revenue,
+  SUM(revenue) OVER (PARTITION BY region ORDER BY month) AS running_total,
+  AVG(revenue) OVER (PARTITION BY region) AS region_avg,
+  RANK() OVER (PARTITION BY month ORDER BY revenue DESC) AS monthly_rank,
+  LAG(revenue) OVER (PARTITION BY region ORDER BY month) AS prev_month,
+  ROUND((revenue - LAG(revenue) OVER (PARTITION BY region ORDER BY month)) / 
+        LAG(revenue) OVER (PARTITION BY region ORDER BY month) * 100, 1) AS growth_pct
+FROM monthly_revenue
+ORDER BY region, month;`
+};
+
+// ── SYNTAX HIGHLIGHT ──
+function highlight(code) {
+  const keywords = /\b(SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DROP|ALTER|ADD|COLUMN|PRIMARY|KEY|FOREIGN|REFERENCES|INDEX|UNIQUE|NOT|NULL|DEFAULT|AUTO_INCREMENT|IF|EXISTS|JOIN|INNER|LEFT|RIGHT|FULL|OUTER|CROSS|ON|AND|OR|IN|NOT|LIKE|BETWEEN|IS|AS|ORDER|BY|GROUP|HAVING|LIMIT|OFFSET|DISTINCT|ALL|UNION|INTERSECT|EXCEPT|CASE|WHEN|THEN|ELSE|END|WITH|RECURSIVE|PARTITION|OVER|ROW|ROWS|RANGE|PRECEDING|FOLLOWING|UNBOUNDED|CURRENT|RANK|DENSE_RANK|ROW_NUMBER|LAG|LEAD|FIRST_VALUE|LAST_VALUE|INT|INTEGER|VARCHAR|TEXT|DECIMAL|FLOAT|DOUBLE|DATE|DATETIME|TIMESTAMP|BOOLEAN|BOOL|CHAR|BIGINT|SMALLINT|TINYINT|BLOB|ENUM|TRUNCATE|RENAME|COMMENT|PROCEDURE|FUNCTION|TRIGGER|VIEW|DATABASE|USE|SHOW|DESCRIBE|EXPLAIN|BEGIN|COMMIT|ROLLBACK|TRANSACTION|CALL|RETURNS|RETURN|DECLARE|WHILE|LOOP|REPEAT|UNTIL|LEAVE|ITERATE|OPEN|CLOSE|FETCH|CURSOR|HANDLER|CONDITION|SIGNAL|RESIGNAL|LOCK|UNLOCK|GRANT|REVOKE|FLUSH|REPAIR|OPTIMIZE|ANALYZE|CHECK|CHECKSUM|BACKUP|RESTORE|LOAD|DATA|OUTFILE|INFILE|REPLACE|IGNORE|DELAYED|LOW_PRIORITY|HIGH_PRIORITY|STRAIGHT_JOIN|SQL_SMALL_RESULT|SQL_BIG_RESULT|SQL_BUFFER_RESULT|SQL_NO_CACHE|SQL_CALC_FOUND_ROWS|FOUND_ROWS|LAST_INSERT_ID|ROW_COUNT)\b/gi;
+  const functions = /\b(COUNT|SUM|AVG|MAX|MIN|CONCAT|LENGTH|SUBSTRING|UPPER|LOWER|TRIM|LTRIM|RTRIM|REPLACE|ROUND|FLOOR|CEIL|CEILING|ABS|MOD|POWER|SQRT|LOG|EXP|SIN|COS|TAN|NOW|CURDATE|CURTIME|DATE|YEAR|MONTH|DAY|HOUR|MINUTE|SECOND|DATE_FORMAT|DATEDIFF|ADDDATE|SUBDATE|TIMESTAMPDIFF|COALESCE|IFNULL|NULLIF|IF|ISNULL|CAST|CONVERT|CHAR|ASCII|INSTR|LOCATE|POSITION|MID|LEFT|RIGHT|LPAD|RPAD|REPEAT|REVERSE|SPACE|STRCMP|GREATEST|LEAST|INTERVAL|EXTRACT|STR_TO_DATE|UNIX_TIMESTAMP|FROM_UNIXTIME|FORMAT|FIELD|ELT|FIND_IN_SET|GROUP_CONCAT|JSON_OBJECT|JSON_ARRAY|JSON_EXTRACT|JSON_SET|JSON_REPLACE|JSON_REMOVE|JSON_CONTAINS|JSON_TYPE|UUID|MD5|SHA1|SHA2|AES_ENCRYPT|AES_DECRYPT|COMPRESS|UNCOMPRESS|HEX|UNHEX|BIN|OCT|CONV|RAND|PI|RADIANS|DEGREES|SIGN|TRUNCATE|INET_ATON|INET_NTOA|INET6_ATON|INET6_NTOA|VERSION|DATABASE|USER|CURRENT_USER|LAST_INSERT_ID|ROW_COUNT|FOUND_ROWS)\s*(?=\()/gi;
+
+  let escaped = code
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+
+  // Comments first
+  escaped = escaped.replace(/(--[^\n]*)/g, '<span class="cmt">$1</span>');
+  escaped = escaped.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="cmt">$1</span>');
+
+  // Strings
+  escaped = escaped.replace(/('[^']*')/g, '<span class="str">$1</span>');
+  escaped = escaped.replace(/("[^"]*")/g, '<span class="str">$1</span>');
+  escaped = escaped.replace(/(`[^`]*`)/g, '<span class="tbl">$1</span>');
+
+  // Numbers
+  escaped = escaped.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
+
+  // Functions (before keywords)
+  escaped = escaped.replace(functions, '<span class="fn">$1</span>');
+
+  // Keywords
+  escaped = escaped.replace(keywords, '<span class="kw">$1</span>');
+
+  return escaped;
+}
+
+function onEditorInput() {
+  updateHighlight();
+  updateLineNumbers();
+  updateStatus();
+}
+
+function updateHighlight() {
+  const val = editor.value;
+  highlightLayer.innerHTML = highlight(val) + '\n';
+}
+
+function updateLineNumbers() {
+  const lines = editor.value.split('\n').length;
+  lineNumbers.innerHTML = Array.from({length: lines}, (_,i) =>
+    `<div class="line-num">${i+1}</div>`
+  ).join('');
+}
+
+function syncScroll() {
+  highlightLayer.scrollTop = editor.scrollTop;
+  highlightLayer.scrollLeft = editor.scrollLeft;
+  lineNumbers.scrollTop = editor.scrollTop;
+}
+
+function updateStatus() {
+  const val = editor.value;
+  document.getElementById('char-count').textContent = val.length + ' chars';
+  const pos = editor.selectionStart;
+  const lines = val.substring(0, pos).split('\n');
+  document.getElementById('cursor-pos').textContent = `Ln ${lines.length}, Col ${lines[lines.length-1].length+1}`;
+}
+
+editor.addEventListener('click', updateStatus);
+editor.addEventListener('keyup', updateStatus);
+
+function handleKeyDown(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    runQuery();
+    return;
+  }
+  // Tab support
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = editor.selectionStart;
+    editor.value = editor.value.substring(0,s) + '    ' + editor.value.substring(s);
+    editor.selectionStart = editor.selectionEnd = s + 4;
+    onEditorInput();
+  }
+}
+
+// ── RUN QUERY ──
+async function runQuery() {
+  const query = editor.value.trim();
+  if (!query) return;
+
+  runBtn.disabled = true;
+  runBtn.innerHTML = '<div class="spinner"></div> Executing...';
+
+  const statusDot = document.getElementById('status-dot');
+  const statusText = document.getElementById('status-text');
+  statusDot.className = 'status-dot';
+  statusText.textContent = 'Executing...';
+
+  if (currentOutputTab === 'result') {
+    outputBody.innerHTML = `<div class="loader"><div class="spinner"></div> Executing query...</div>`;
+  }
+
+  const t0 = Date.now();
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: `You are a MySQL 8.0 database engine simulator. 
+When given SQL queries, execute them step by step mentally and return results as structured JSON.
+
+Rules:
+- Execute CREATE TABLE, INSERT, UPDATE, DELETE, SELECT, etc. faithfully
+- For SELECT queries, return realistic result rows
+- For CREATE/INSERT/UPDATE/DELETE, return affected row counts
+- Return ONLY valid JSON, no markdown, no explanation
+- Response format:
+{
+  "statements": [
+    {
+      "type": "SELECT|DDL|DML|ERROR",
+      "sql": "the statement",
+      "status": "success|error",
+      "message": "human readable message",
+      "rowsAffected": 0,
+      "columns": ["col1","col2"],
+      "rows": [["val1","val2"]],
+      "executionTime": 2
+    }
+  ]
+}
+- For NULL values use null
+- For numeric values use numbers not strings
+- Simulate realistic execution times (1-15ms)
+- If there's a SQL error, set status to "error" with a helpful message
+- Execute ALL statements in order, maintaining state between them (CREATE then INSERT then SELECT should work)`,
+        messages: [{ role: "user", content: query }]
+      })
+    });
+
+    const data = await response.json();
+    const elapsed = Date.now() - t0;
+    const text = data.content.map(b => b.text || '').join('');
+
+    let parsed;
+    try {
+      const clean = text.replace(/```json|```/g,'').trim();
+      parsed = JSON.parse(clean);
+    } catch {
+      throw new Error("Failed to parse query result.");
+    }
+
+    lastResults = parsed;
+    addToHistory(query, elapsed);
+    renderResults(parsed, elapsed);
+
+    const hasError = parsed.statements.some(s => s.status === 'error');
+    statusDot.className = 'status-dot' + (hasError ? ' error' : '');
+    statusText.textContent = hasError ? 'Error in query' : `Done in ${elapsed}ms`;
+
+  } catch (err) {
+    const elapsed = Date.now() - t0;
+    outputBody.innerHTML = `<div class="output-msg error">❌ ${err.message}</div>`;
+    statusDot.className = 'status-dot error';
+    statusText.textContent = 'Execution failed';
+  } finally {
+    runBtn.disabled = false;
+    runBtn.innerHTML = '<span class="play-icon">▶</span> Run Query <span class="kbd">Ctrl+↵</span>';
+  }
+}
+
+function renderResults(data, elapsed) {
+  if (!data || !data.statements) return;
+  let html = '';
+
+  data.statements.forEach((stmt, idx) => {
+    if (data.statements.length > 1) {
+      html += `<div style="font-size:10px;color:var(--text-muted);margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--border)">Statement ${idx+1}: <span style="color:var(--text-secondary)">${escapeHtml(stmt.sql?.substring(0,80) || '')}${stmt.sql?.length > 80 ? '…' : ''}</span></div>`;
+    }
+
+    if (stmt.status === 'error') {
+      html += `<div class="output-msg error">❌ ${escapeHtml(stmt.message || 'SQL Error')}</div>`;
+    } else if (stmt.type === 'SELECT' && stmt.columns && stmt.rows) {
+      html += `<div class="row-count">Rows: <span>${stmt.rows.length}</span> &nbsp;·&nbsp; <span class="exec-time">⏱ ${stmt.executionTime || elapsed}ms</span></div>`;
+      html += buildTable(stmt.columns, stmt.rows);
+    } else {
+      const rowsMsg = stmt.rowsAffected != null ? ` · ${stmt.rowsAffected} row(s) affected` : '';
+      html += `<div class="output-msg success">✓ ${escapeHtml(stmt.message || 'Query executed successfully')}${rowsMsg} <span class="exec-time">(${stmt.executionTime || elapsed}ms)</span></div>`;
+    }
+    html += '<div style="margin-bottom:10px"></div>';
+  });
+
+  outputBody.innerHTML = html;
+}
+
+function buildTable(cols, rows) {
+  let th = cols.map(c => `<th>${escapeHtml(String(c))}</th>`).join('');
+  let tbody = rows.map(row => {
+    const tds = row.map(val => {
+      if (val === null || val === undefined) return `<td><span class="null-val">NULL</span></td>`;
+      if (typeof val === 'number') return `<td><span class="num-val">${val}</span></td>`;
+      return `<td><span class="str-val">${escapeHtml(String(val))}</span></td>`;
+    }).join('');
+    return `<tr>${tds}</tr>`;
+  }).join('');
+  return `<div class="result-table-wrap"><table class="result-table"><thead><tr>${th}</tr></thead><tbody>${tbody}</tbody></table></div>`;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── HISTORY ──
+function addToHistory(query, ms) {
+  queryHistory.unshift({ query, time: new Date().toLocaleTimeString(), ms });
+  if (queryHistory.length > 20) queryHistory.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (queryHistory.length === 0) {
+    list.innerHTML = '<div class="welcome"><div class="welcome-icon">📜</div><h3>No history yet</h3><p>Run some queries first</p></div>';
+    return;
+  }
+  list.innerHTML = queryHistory.map((h, i) => `
+    <div class="history-item" onclick="loadHistory(${i})">
+      ${escapeHtml(h.query.split('\n').find(l => l.trim() && !l.trim().startsWith('--')) || h.query).substring(0,70)}…
+      <div class="history-time">${h.time} · ${h.ms}ms</div>
+    </div>
+  `).join('');
+}
+
+function loadHistory(i) {
+  editor.value = queryHistory[i].query;
+  onEditorInput();
+  switchTab('editor', document.querySelectorAll('.tab-btn')[0]);
+}
+
+// ── TABS ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const editor_ = document.getElementById('editor-panel');
+  const historyPanel = document.getElementById('history-panel');
+  const helpPanel = document.getElementById('help-panel');
+  const editorWrapper = editor_.querySelector('.editor-wrapper');
+  const outputPanel = document.getElementById('output-panel');
+  const statusBar = editor_.querySelector('.status-bar');
+  const resizeHandle = document.getElementById('resize-handle');
+
+  if (tab === 'editor') {
+    editorWrapper.style.display = 'flex';
+    statusBar.style.display = 'flex';
+    resizeHandle.style.display = 'block';
+    outputPanel.style.display = 'flex';
+    historyPanel.style.display = 'none';
+    helpPanel.style.display = 'none';
+  } else if (tab === 'history') {
+    editorWrapper.style.display = 'none';
+    statusBar.style.display = 'none';
+    resizeHandle.style.display = 'none';
+    outputPanel.style.display = 'none';
+    historyPanel.style.display = 'block';
+    helpPanel.style.display = 'none';
+    renderHistory();
+  } else if (tab === 'help') {
+    editorWrapper.style.display = 'none';
+    statusBar.style.display = 'none';
+    resizeHandle.style.display = 'none';
+    outputPanel.style.display = 'none';
+    historyPanel.style.display = 'none';
+    helpPanel.style.display = 'block';
+    renderHelp();
+  }
+}
+
+function switchOutputTab(tab, btn) {
+  document.querySelectorAll('.output-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentOutputTab = tab;
+}
+
+// ── HELP ──
+function renderHelp() {
+  const ref = [
+    { title:'SELECT', code:'SELECT col1, col2 FROM table WHERE condition ORDER BY col LIMIT n;' },
+    { title:'INSERT', code:"INSERT INTO table (col1, col2) VALUES ('val1', val2);" },
+    { title:'UPDATE', code:"UPDATE table SET col1='val' WHERE condition;" },
+    { title:'DELETE', code:'DELETE FROM table WHERE condition;' },
+    { title:'CREATE TABLE', code:'CREATE TABLE t (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(100) NOT NULL);' },
+    { title:'JOIN', code:'SELECT a.*, b.* FROM a INNER JOIN b ON a.id = b.a_id;' },
+    { title:'GROUP BY', code:'SELECT col, COUNT(*) AS cnt FROM table GROUP BY col HAVING cnt > 1;' },
+    { title:'WINDOW FUNCTION', code:'SELECT name, salary, RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk FROM emp;' },
+    { title:'SUBQUERY', code:'SELECT * FROM products WHERE price > (SELECT AVG(price) FROM products);' },
+    { title:'CTE (WITH)', code:'WITH cte AS (SELECT * FROM table WHERE x > 0) SELECT * FROM cte;' },
+  ];
+  document.getElementById('help-content').innerHTML = ref.map(r => `
+    <div style="margin-bottom:16px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent);font-size:12px;margin-bottom:4px;">${r.title}</div>
+      <div style="background:var(--bg-editor);border:1px solid var(--border);border-radius:6px;padding:10px 14px;font-size:11.5px;color:var(--text-secondary);overflow-x:auto;white-space:pre">${highlight(r.code)}</div>
+    </div>
+  `).join('');
+}
+
+// ── UTILS ──
+function loadSample(name) {
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  editor.value = SAMPLES[name] || '';
+  onEditorInput();
+  switchTab('editor', document.querySelectorAll('.tab-btn')[0]);
+}
+
+function insertSnippet(text) {
+  const s = editor.selectionStart;
+  editor.value = editor.value.substring(0,s) + text + editor.value.substring(s);
+  editor.selectionStart = editor.selectionEnd = s + text.length;
+  editor.focus();
+  onEditorInput();
+}
+
+function clearEditor() {
+  editor.value = '';
+  onEditorInput();
+}
+
+function clearOutput() {
+  outputBody.innerHTML = `<div class="welcome"><div class="welcome-icon">⚡</div><h3>Ready to Execute</h3><p>Write a query and press <span class="kbd">Ctrl+Enter</span> or click Run Query</p></div>`;
+  lastResults = null;
+}
+
+function copyOutput() {
+  const text = outputBody.innerText;
+  navigator.clipboard.writeText(text).catch(() => {});
+}
+
+function exportCSV() {
+  if (!lastResults) return;
+  const stmt = lastResults.statements?.find(s => s.type === 'SELECT' && s.columns);
+  if (!stmt) return;
+  const rows = [stmt.columns.join(','), ...stmt.rows.map(r => r.map(v => `"${v ?? ''}"`).join(','))];
+  const blob = new Blob([rows.join('\n')], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'query_result.csv';
+  a.click();
+}
+
+// ── RESIZE HANDLE ──
+const resizeHandle = document.getElementById('resize-handle');
+const outputPanel = document.getElementById('output-panel');
+let isResizing = false;
+resizeHandle.addEventListener('mousedown', e => { isResizing = true; e.preventDefault(); });
+document.addEventListener('mousemove', e => {
+  if (!isResizing) return;
+  const editorArea = document.getElementById('editor-panel');
+  const rect = editorArea.getBoundingClientRect();
+  const newHeight = rect.bottom - e.clientY;
+  if (newHeight > 80 && newHeight < 600) outputPanel.style.height = newHeight + 'px';
+});
+document.addEventListener('mouseup', () => { isResizing = false; });
+
+// ── INIT ──
+editor.value = SAMPLES.basic;
+onEditorInput();
+
+// ── THEME SWITCHER ──
+function applyTheme(themeClass, label, accentColor, optionEl) {
+  const body = document.body;
+  // Remove all theme classes
+  body.classList.remove('theme-dark','theme-light','theme-monokai','theme-dracula','theme-solarized','theme-nord','theme-github');
+  body.classList.add(themeClass);
+  // Update button
+  document.getElementById('theme-label').textContent = label;
+  document.getElementById('theme-swatch').style.background = accentColor;
+  // Mark selected
+  document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('selected'));
+  if (optionEl) optionEl.classList.add('selected');
+  // Save
+  localStorage.setItem('mysql-theme', JSON.stringify({themeClass, label, accentColor}));
+  closeThemeDropdown();
+}
+
+function toggleThemeDropdown(e) {
+  e.stopPropagation();
+  document.getElementById('theme-dropdown').classList.toggle('open');
+}
+
+function closeThemeDropdown() {
+  document.getElementById('theme-dropdown').classList.remove('open');
+}
+
+document.addEventListener('click', (e) => {
+  if (!document.getElementById('theme-picker').contains(e.target)) closeThemeDropdown();
+});
+
+// Restore saved theme
+(function initTheme() {
+  document.body.classList.add('theme-dark'); // default
+  try {
+    const saved = JSON.parse(localStorage.getItem('mysql-theme'));
+    if (saved) {
+      const opt = document.querySelector(`[data-theme="${saved.themeClass}"]`);
+      applyTheme(saved.themeClass, saved.label, saved.accentColor, opt);
+    }
+  } catch {}
+})();
+</script>
+</body>
+</html>
